@@ -257,7 +257,39 @@ rtp:prepend(lazypath)
 require('lazy').setup({
   -- NOTE: Plugins can be added via a link or github org/name. To run setup automatically, use `opts = {}`
   { 'NMAC427/guess-indent.nvim', opts = {} },
+  {
+    'nvzone/floaterm',
+    dependencies = 'nvzone/volt',
+    cmd = 'FloatermToggle',
 
+    keys = {
+      { '<leader>tt', '<cmd>FloatermToggle<CR>', desc = 'Toggle floating terminal' },
+    },
+
+    opts = {
+      border = false,
+      size = { h = 60, w = 70 },
+
+      mappings = { sidebar = nil, term = nil },
+
+      terminals = {
+        { name = 'Terminal' },
+        { name = 'Neofetch', cmd = 'neofetch' },
+      },
+    },
+  },
+  -- {
+  --   'nvzone/floaterm',
+  --   dependencies = 'nvzone/volt',
+  --   opts = {
+  --     mappings = {
+  --       term = function(buf)
+  --         vim.keymap.set({ 'n', 't' }, '<space>tt', function() require('floaterm.api').cycle_term_bufs 'prev' end, { buffer = buf })
+  --       end,
+  --     },
+  --   },
+  --   cmd = 'FloatermToggle',
+  -- },
   -- Alternatively, use `config = function() ... end` for full control over the configuration.
   -- If you prefer to call `setup` explicitly, use:
   --    {
@@ -678,6 +710,13 @@ require('lazy').setup({
               },
             },
           },
+          pyflakes = { enabled = true },
+          autopep8 = { enabled = true },
+          yapf = { enabled = true },
+          mccabe = { enabled = true },
+          pylsp_mypy = { enabled = true },
+          pylsp_black = { enabled = true },
+          pylsp_isort = { enabled = true },
         },
       })
       vim.lsp.enable 'pylsp'
