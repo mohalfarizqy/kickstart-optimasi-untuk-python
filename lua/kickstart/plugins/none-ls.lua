@@ -9,7 +9,7 @@ return {
 
     -- 1. Setup Mason-null-ls first to handle automatic installs
     require('mason-null-ls').setup {
-      ensure_installed = { 'stylua', 'shfmt', 'ruff' }, -- Tools to auto-install
+      ensure_installed = { 'stylua', 'shfmt', 'ruff', 'gofumpt', 'golines' }, -- Tools to auto-install
       automatic_installation = true,
     }
 
@@ -19,7 +19,13 @@ return {
         -- Standard built-ins
         null_ls.builtins.formatting.stylua,
         null_ls.builtins.formatting.shfmt,
-
+        null_ls.builtins.formatting.gofumpt,
+        null_ls.builtins.formatting.golines,
+        -- ◍ gofumpt
+        -- ◍ goimports
+        -- ◍ golines
+        -- ◍ gomodifytags
+        --
         -- Use none-ls-extras for tools that were removed from core
         require 'none-ls.diagnostics.eslint',
         require 'none-ls.code_actions.eslint',

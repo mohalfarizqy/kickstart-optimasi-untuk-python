@@ -230,6 +230,14 @@ vim.api.nvim_create_autocmd('TextYankPost', {
   callback = function() vim.hl.on_yank() end,
 })
 
+vim.api.nvim_create_autocmd('FileType', {
+  pattern = '*',
+  callback = function()
+    vim.opt_local.tabstop = 4
+    vim.opt_local.shiftwidth = 4
+  end,
+})
+
 -- [[ Install `lazy.nvim` plugin manager ]]
 --    See `:help lazy.nvim.txt` or https://github.com/folke/lazy.nvim for more info
 local lazypath = vim.fn.stdpath 'data' .. '/lazy/lazy.nvim'
@@ -257,6 +265,21 @@ rtp:prepend(lazypath)
 require('lazy').setup({
   -- NOTE: Plugins can be added via a link or github org/name. To run setup automatically, use `opts = {}`
   { 'NMAC427/guess-indent.nvim', opts = {} },
+  {
+    'ngtuonghy/live-server-nvim',
+    event = 'VeryLazy',
+    build = ':LiveServerInstall',
+    config = function()
+      require('live-server-nvim').setup {
+        custom = {
+          '--port=8080',
+          '--no-css-inject',
+        },
+        serverPath = vim.fn.stdpath 'data' .. '/live-server/', --default
+        open = 'folder', -- folder|cwd     --default
+      }
+    end,
+  },
   {
     'nvzone/floaterm',
     dependencies = 'nvzone/volt',
@@ -719,8 +742,21 @@ require('lazy').setup({
           pylsp_isort = { enabled = true },
         },
       })
+      vim.lsp.config('gopls', {
+        settings = {
+          gopls = {
+            gofumpt = true,
+            staticcheck = true,
+            analyses = {
+              unusedparams = true,
+              shadow = true,
+            },
+          },
+        },
+      })
       vim.lsp.enable 'pylsp'
       vim.lsp.enable 'lua-language-server'
+      vim.lsp.enable 'gopls'
     end,
   },
 
@@ -754,6 +790,7 @@ require('lazy').setup({
       end,
       formatters_by_ft = {
         lua = { 'stylua' },
+        go = { 'gofmt' },
         -- Conform can also run multiple formatters sequentially
         -- python = { "isort", "black" },
         --
@@ -769,6 +806,9 @@ require('lazy').setup({
   --   -- install jsregexp (optional!).
   --   build = 'make install_jsregexp',
   -- },
+
+  -- Load pre-existing go and html snippets within templ files
+
   { -- Autocompletion
     'saghen/blink.cmp',
     event = 'VimEnter',
@@ -791,8 +831,12 @@ require('lazy').setup({
           --    https://github.com/rafamadriz/friendly-snippets
           {
             'rafamadriz/friendly-snippets',
-            config = function() require('luasnip.loaders.from_vscode').load { path = { '.lua/custom/snippets/' } } end,
+            config = function()
+              require('luasnip.loaders.from_vscode').load { path = { '.lua/custom/snippets/' } }
+              require('luasnip').filetype_extend('templ', { 'html', 'go', 'gohtml' })
+            end,
           },
+          -- luasnip.filetype_extend('templ', { 'go', 'html' })
         },
         opts = {},
       },
@@ -920,15 +964,36 @@ require('lazy').setup({
       --  Check out: https://github.com/nvim-mini/mini.nvim
     end,
   },
-
+  { 'joerdav/templ.vim' },
   { -- Highlight, edit, and navigate code
     'nvim-treesitter/nvim-treesitter',
     config = function()
-      local filetypes = { 'css', 'bash', 'c', 'diff', 'html', 'lua', 'luadoc', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc' }
+      local filetypes =
+        { 'css', 'html', 'bash', 'c', 'diff', 'lua', 'luadoc', 'go', 'markdown', 'markdown_inline', 'query', 'vim', 'vimdoc', 'templ', 'gohtml' }
       require('nvim-treesitter').install(filetypes)
+      require('nvim-treesitter').install { 'templ' }
+      require('nvim-treesitter').setup {
+        indent = { enable = true },
+        highlight = { enable = true },
+      }
+      vim.treesitter.language.register('templ', 'templ')
+
+      vim.api.nvim_create_autocmd('FileType', {
+        pattern = 'templ',
+        callback = function() vim.treesitter.start(0, 'templ') end,
+      })
       vim.api.nvim_create_autocmd('FileType', {
         pattern = filetypes,
         callback = function() vim.treesitter.start() end,
+      })
+      vim.api.nvim_create_autocmd('FileType', {
+        pattern = 'go',
+        callback = function()
+          vim.opt_local.expandtab = false
+          vim.opt_local.tabstop = 4
+          vim.opt_local.shiftwidth = 4
+          vim.opt_local.softtabstop = 4
+        end,
       })
     end,
   },
@@ -940,17 +1005,16 @@ require('lazy').setup({
     },
     opts = {
       enable_on = {
-        'html',
         'htmldjango',
-        'tsx',
-        'jsx',
         'erb',
         'svelte',
         'vue',
         'blade',
         'php',
-        'templ',
         'astro',
+        'go',
+        'html',
+        'gohtml',
       },
       handlers = {
         definition = {
@@ -1032,6 +1096,12 @@ require('lazy').setup({
     },
   },
 })
+-- local luasnip = require 'luasnip'
+-- Load pre-existing go and html snippets within templ files
+-- luasnip.filetype_extend('templ', { 'go', 'html' })
 
+-- local lspconfig = require 'lspconfig'
+
+-- Syncs capabilities so blink.cmp can fetch suggestions smoothly
 -- The line beneath this is called `modeline`. See `:help modeline`
 -- vim: ts=2 sts=2 sw=2 et

@@ -16,6 +16,7 @@ return {
           'ruff',
           'prettier',
           'shfmt',
+          'gofmt',
         },
         automatic_installation = true,
       }
